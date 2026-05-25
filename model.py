@@ -1,11 +1,13 @@
 import torch
 import torch.nn.functional as F
 from transformers import ConvNextForImageClassification, ConvNextConfig
+from huggingface_hub import hf_hub_download
 from PIL import Image
 from torchvision import transforms
 
 CLASSES = ["high", "middle", "low", "vertical"]
-MODEL_PATH = "cloud_classification.pt"
+MODEL_REPO = "parkmelon/cloud-classifier"
+MODEL_FILE = "cloud_classification.pt"
 
 TRANSFORM = transforms.Compose([
     transforms.Resize((224, 224)),
@@ -15,9 +17,10 @@ TRANSFORM = transforms.Compose([
 
 
 def load_model() -> ConvNextForImageClassification:
+    model_path = hf_hub_download(repo_id=MODEL_REPO, filename=MODEL_FILE)
     config = ConvNextConfig(num_labels=4)
     model = ConvNextForImageClassification(config)
-    checkpoint = torch.load(MODEL_PATH, map_location="cpu", weights_only=False)
+    checkpoint = torch.load(model_path, map_location="cpu", weights_only=False)
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
     return model
